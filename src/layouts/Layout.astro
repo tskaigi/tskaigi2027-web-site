@@ -1,0 +1,17 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import { toLocale } from "../lib/i18n";
+import "../styles/global.css";
+
+const locale = toLocale(Astro.currentLocale);
+---
+
+<html lang={locale}>
+  <head>
+    <BaseHead />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

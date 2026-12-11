@@ -16,3 +16,85 @@ jobs:
       - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
       - run: vp run check
       - run: vp run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+      - run: vp run build
+      - run: vp exec playwright install --with-deps chromium
+      - run: vp run test:e2e
+      - name: Upload screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: screenshots/
+          if-no-files-found: error
+          retention-days: 7
+
+  screenshots:
+    needs: e2e
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Download screenshots
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: screenshots
+          path: screenshots
+
+      - name: Push screenshots to the PR's screenshot ref
+        id: push
+        run: |
+          set -euo pipefail
+          git init -q publish
+          cp -R screenshots/. publish/
+          cd publish
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "e2e screenshots for #${PR_NUMBER} at ${HEAD_SHA}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "HEAD:refs/e2e-screenshots/pr-${PR_NUMBER}"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Replace the screenshot section of the PR body
+        env:
+          SHOTS_SHA: ${{ steps.push.outputs.sha }}
+        run: |
+          set -euo pipefail
+          start="<!-- e2e-screenshots:start -->"
+          end="<!-- e2e-screenshots:end -->"
+          {
+            echo "$start"
+            echo "## Screenshots"
+            echo
+            echo "Captured by the e2e run on ${HEAD_SHA}."
+            echo
+            echo "| Page | Desktop | Mobile |"
+            echo "| --- | --- | --- |"
+            for file in screenshots/desktop/*.png; do
+              name="$(basename "$file" .png)"
+              echo "| ${name} | ![desktop ${name}](https://github.com/${REPO}/blob/${SHOTS_SHA}/desktop/${name}.png?raw=true) | ![mobile ${name}](https://github.com/${REPO}/blob/${SHOTS_SHA}/mobile/${name}.png?raw=true) |"
+            done
+            echo "$end"
+          } > section.md
+          gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '.body // ""' > body.md
+          awk -v start="$start" -v end="$end" '
+            { sub(/\r$/, "") }
+            $0 == start { skip = 1; next }
+            $0 == end { skip = 0; next }
+            skip { next }
+            /^[[:space:]]*$/ { blank++; next }
+            { while (blank > 0) { print ""; blank-- } print }
+          ' body.md > stripped.md
+          { cat stripped.md; echo; cat section.md; } > new-body.md
+          gh api -X PATCH "repos/${REPO}/pulls/${PR_NUMBER}" -F "body=@new-body.md" > /dev/null
