@@ -1,0 +1,33 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TSKaigi 2027",
+    "version": "1.0.0",
+    "description": "Event information and page content of the TSKaigi 2027 website. Every page listed in /sitemap.xml returns its body as Markdown when requested with the Accept: text/markdown header, and at its URL followed by index.md."
+  },
+  "servers": [{ "url": "https://2027.tskaigi.org" }],
+  "paths": {
+    "/api/event.json": {
+      "get": {
+        "summary": "Event information in Japanese and English",
+        "responses": {
+          "200": {
+            "description": "A schema.org Event object for each language, keyed by ja and en, with the name, description, start and end dates, and venue address.",
+            "content": { "application/json": {} }
+          }
+        }
+      }
+    },
+    "/sitemap.xml": {
+      "get": {
+        "summary": "URLs of every page",
+        "responses": {
+          "200": {
+            "description": "A sitemap listing the canonical URL of every page in Japanese and English.",
+            "content": { "application/xml": {} }
+          }
+        }
+      }
+    }
+  }
+}

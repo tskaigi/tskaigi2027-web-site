@@ -1,0 +1,30 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "TSKaigi 2027",
+    "identifier": "2027.tskaigi.org"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:2027.tskaigi.org:skill:tskaigi-2027",
+      "displayName": "TSKaigi 2027 event and website",
+      "type": "application/agent-skills+md",
+      "url": "https://2027.tskaigi.org/.well-known/agent-skills/tskaigi-2027/SKILL.md",
+      "representativeQueries": [
+        "When and where is TSKaigi 2027 held?",
+        "What is the venue address of TSKaigi 2027?",
+        "What is TSKaigi 2027?"
+      ]
+    },
+    {
+      "identifier": "urn:air:2027.tskaigi.org:api:catalog",
+      "displayName": "TSKaigi 2027 API catalog",
+      "type": "application/linkset+json",
+      "url": "https://2027.tskaigi.org/.well-known/api-catalog",
+      "representativeQueries": [
+        "Get the TSKaigi 2027 event information as JSON",
+        "List the pages of the TSKaigi 2027 website"
+      ]
+    }
+  ]
+}
