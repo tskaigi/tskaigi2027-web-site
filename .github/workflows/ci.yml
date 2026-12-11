@@ -16,3 +16,40 @@ jobs:
       - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
       - run: vp run check
       - run: vp run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+      - run: vp run build
+      - run: vp exec playwright install --with-deps chromium
+      - run: vp run test:e2e
+      - name: Post screenshots to the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr view "$PR_NUMBER" --json body --jq .body \
+            | sed '/<!-- screenshots:start -->/,/<!-- screenshots:end -->/d' > body.md
+          {
+            echo '<!-- screenshots:start -->'
+            echo '## Screenshots'
+            echo
+            echo '| Page | Desktop | Mobile |'
+            echo '| --- | --- | --- |'
+            for file in screenshots/desktop/*.png; do
+              name=$(basename "$file" .png)
+              echo "| $name | ![desktop $name](./screenshots/desktop/$name.png) | ![mobile $name](./screenshots/mobile/$name.png) |"
+            done
+            echo '<!-- screenshots:end -->'
+          } >> body.md
+          attachments=()
+          for file in screenshots/*/*.png; do
+            attachments+=(--attach "$file")
+          done
+          gh pr edit "$PR_NUMBER" --body-file body.md "${attachments[@]}"

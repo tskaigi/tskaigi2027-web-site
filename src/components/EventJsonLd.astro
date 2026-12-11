@@ -1,0 +1,8 @@
+---
+import { toLocale } from "../lib/i18n";
+import { eventJsonLd } from "../lib/site";
+
+const locale = toLocale(Astro.currentLocale);
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(eventJsonLd(locale))} />
