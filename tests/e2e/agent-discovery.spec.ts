@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 const site = "https://2027.tskaigi.org";
@@ -45,9 +46,9 @@ test("skills index digest matches the served SKILL.md", async ({ request }) => {
 test("every URL in the API catalog, AI catalog, and OpenAPI description is served", async ({
   request,
 }) => {
-  const apiCatalog: { linkset: { "service-desc": { href: string }[] }[] } = await (
-    await request.get("/.well-known/api-catalog")
-  ).json();
+  const apiCatalog: { linkset: { "service-desc": { href: string }[] }[] } = JSON.parse(
+    await readFile("dist/.well-known/api-catalog", "utf8"),
+  );
   const aiCatalog: { entries: { url: string }[] } = await (
     await request.get("/.well-known/ai-catalog.json")
   ).json();
