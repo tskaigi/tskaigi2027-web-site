@@ -1,0 +1,13 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://2027.tskaigi.org/",
+      "service-desc": [
+        {
+          "href": "https://2027.tskaigi.org/api/openapi.json",
+          "type": "application/json"
+        }
+      ]
+    }
+  ]
+}

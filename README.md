@@ -9,13 +9,14 @@ bunx playwright install chromium
 
 ## Directories
 
-| Directory         | Contents                                        |
-| ----------------- | ----------------------------------------------- |
-| `src/pages/`      | Pages, with English pages under `src/pages/en/` |
-| `src/layouts/`    | Page layouts                                    |
-| `src/components/` | Components                                      |
-| `src/lib/`        | Shared logic used by pages and components       |
-| `tests/e2e/`      | Playwright end-to-end tests                     |
+| Directory         | Contents                                                                   |
+| ----------------- | -------------------------------------------------------------------------- |
+| `src/pages/`      | Pages, with English pages under `src/pages/en/`                            |
+| `src/layouts/`    | Page layouts                                                               |
+| `src/components/` | Components                                                                 |
+| `src/lib/`        | Shared logic used by pages and components                                  |
+| `worker/`         | Cloudflare Worker that serves Markdown to agents and sets response headers |
+| `tests/e2e/`      | Playwright end-to-end tests                                                |
 
 ## Commands
 
